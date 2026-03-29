@@ -1,0 +1,315 @@
+{
+  "info": {
+    "name": "VendorERP API",
+    "description": "Complete Postman collection for VendorERP Procurement System",
+    "_postman_id": "vendor-erp-2024",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api" },
+    { "key": "token",    "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@vendorerp.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["const r = pm.response.json();", "pm.collectionVariables.set('token', r.token);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@vendorerp.com\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Vendors",
+      "item": [
+        {
+          "name": "Get All Vendors",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/vendors/"
+          }
+        },
+        {
+          "name": "Get Vendors by Category",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/vendors/?category=Raw Materials",
+              "query": [{"key": "category", "value": "Raw Materials"}]
+            }
+          }
+        },
+        {
+          "name": "Register Vendor",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/vendors/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendor_name\": \"Sharma Enterprises\",\n  \"company_name\": \"Sharma Enterprises Pvt Ltd\",\n  \"gst_number\": \"27AABCS1429B1ZB\",\n  \"pan_number\": \"AABCS1429B\",\n  \"email\": \"sharma@enterprise.com\",\n  \"phone\": \"+91 9876543210\",\n  \"category\": \"Raw Materials\",\n  \"address\": \"MIDC, Pune\",\n  \"bank_name\": \"SBI\",\n  \"account_no\": \"32891234567\",\n  \"ifsc_code\": \"SBIN0001234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Blacklist Vendor",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/vendors/VENDOR_ID/blacklist",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Repeated delivery failures\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rate Vendor",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/vendors/VENDOR_ID/rate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 RFQ",
+      "item": [
+        {
+          "name": "Get All RFQs",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/rfq/"
+          }
+        },
+        {
+          "name": "Create RFQ",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/rfq/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Steel Rods Procurement Q1\",\n  \"product_name\": \"MS Steel Rods\",\n  \"quantity\": 500,\n  \"unit\": \"kg\",\n  \"specifications\": \"Grade A, 12mm diameter\",\n  \"category\": \"Raw Materials\",\n  \"last_date\": \"2024-12-31\",\n  \"budget\": 150000,\n  \"vendor_ids\": [],\n  \"created_by\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Close RFQ",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/rfq/RFQ_ID/close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "💬 Quotations",
+      "item": [
+        {
+          "name": "Get All Quotations",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/quotations/"
+          }
+        },
+        {
+          "name": "Submit Quotation",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/quotations/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rfq_id\": \"RFQ_ID\",\n  \"vendor_id\": \"VENDOR_ID\",\n  \"price_per_unit\": 280,\n  \"total_cost\": 140000,\n  \"delivery_days\": 7,\n  \"validity_date\": \"2024-12-31\",\n  \"terms\": \"50% advance\",\n  \"notes\": \"Best quality\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Compare Quotations for RFQ",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/quotations/compare/RFQ_ID"
+          }
+        },
+        {
+          "name": "Accept Quotation",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/quotations/QUOTATION_ID/accept"
+          }
+        },
+        {
+          "name": "Negotiate Quotation",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/quotations/QUOTATION_ID/negotiate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"by\": \"admin\",\n  \"message\": \"Can you reduce price by 5%?\",\n  \"new_price\": 133000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Purchase Orders",
+      "item": [
+        {
+          "name": "Get All POs",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/purchase-orders/"
+          }
+        },
+        {
+          "name": "Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/purchase-orders/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quotation_id\": \"QUOTATION_ID\",\n  \"vendor_id\": \"VENDOR_ID\",\n  \"items\": [\n    {\"product_name\": \"MS Steel Rods\", \"quantity\": 500, \"unit\": \"kg\", \"unit_price\": 265}\n  ],\n  \"delivery_date\": \"2024-12-15\",\n  \"payment_terms\": \"Net 30\",\n  \"gst_rate\": 18,\n  \"shipping_address\": \"Plot 12, MIDC, Pune\",\n  \"created_by\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve PO",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/purchase-orders/PO_ID/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"by\": \"manager\",\n  \"remarks\": \"Budget approved. Proceed with order.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧾 Invoices",
+      "item": [
+        {
+          "name": "Get All Invoices",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/invoices/"
+          }
+        },
+        {
+          "name": "Generate Invoice from PO",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/invoices/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"PO_ID\",\n  \"tds_rate\": 2,\n  \"notes\": \"Payment due within 30 days\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Record Payment",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/invoices/INVOICE_ID/pay",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 132500,\n  \"method\": \"bank_transfer\",\n  \"reference\": \"NEFT/20241201/001234\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏭 Inventory",
+      "item": [
+        {
+          "name": "Get All Inventory",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/inventory/"
+          }
+        },
+        {
+          "name": "Receive Goods",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/inventory/receive",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"PO_ID\",\n  \"items\": [\n    {\n      \"product_name\": \"MS Steel Rods\",\n      \"quantity\": 500,\n      \"unit\": \"kg\",\n      \"category\": \"Raw Materials\",\n      \"quality_check\": \"pass\",\n      \"min_stock\": 100\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/inventory/low-stock"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{base_url}}/dashboard/stats"
+          }
+        }
+      ]
+    }
+  ]
+}
